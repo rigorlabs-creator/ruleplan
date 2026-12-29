@@ -1,0 +1,8 @@
+{
+  "status": "ok",
+  "service": "ruleplan",
+  "version": "1.0.0",
+  "monthly_cost_usd": 0,
+  "checkout_mode": "waitlist",
+  "local_processing": true
+}
