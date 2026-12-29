@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RulePlan — PDF Blueprint Takeoff &amp; Floorplan Estimator</title>
+    <meta
+      name="description"
+      content="Measure PDF blueprints &amp; floorplans in your browser. Calibrate scale, calculate areas &amp; lengths, and build trade takeoffs 100% locally. Free or $29 once."
+    />
+    <link rel="canonical" href="https://ruleplan.rigorlabs.dev/" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0F172A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RulePlan" />
+    <meta property="og:url" content="https://ruleplan.rigorlabs.dev/" />
+    <meta property="og:title" content="RulePlan — PDF Blueprint Takeoff &amp; Floorplan Estimator" />
+    <meta
+      property="og:description"
+      content="Browser-based construction takeoff studio. Calibrate PDF scale, measure areas, lengths, and counts 100% locally on your device. Free tier or $29 one-time Pro."
+    />
+    <meta property="og:image" content="https://ruleplan.rigorlabs.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="RulePlan browser-based PDF blueprint takeoff workspace showing calibrated floorplan measurements and live trade quantity rollup"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RulePlan — PDF Blueprint Takeoff &amp; Floorplan Estimator" />
+    <meta
+      name="twitter:description"
+      content="Measure architectural PDFs in your browser with scale calibration, trade layers, and live material rollups. 100% browser-local. Free or $29 one-time Pro."
+    />
+    <meta name="twitter:image" content="https://ruleplan.rigorlabs.dev/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="RulePlan browser-based PDF blueprint takeoff workspace showing calibrated floorplan measurements and live trade quantity rollup"
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "RulePlan",
+        "url": "https://ruleplan.rigorlabs.dev/",
+        "description": "Browser-based construction takeoff studio for PDF blueprint measurement, scale calibration, trade layer organization, and local contractor quantity estimating.",
+        "applicationCategory": "BusinessApplication",
+        "applicationSubCategory": "Construction Quantity Takeoff & Architectural Floorplan Measurement",
+        "operatingSystem": "Web Browser (Desktop & Tablet)",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "Two-point PDF blueprint scale calibration (imperial and metric)",
+          "Interactive linear, area, and item count measurements",
+          "Color-coded trade layers with live material and cost rollup",
+          "100% browser-local PDF processing with zero cloud uploads",
+          "JSON project backup and Pro CSV and annotated PDF export"
+        ],
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "RulePlan Free",
+            "price": "0",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/InStock",
+            "description": "Unlimited local scale calibration and interactive measurements on 1 PDF page with up to 3 trade layers, live on-screen material/cost rollup, and JSON project backup."
+          },
+          {
+            "@type": "Offer",
+            "name": "RulePlan Pro (One-Time Purchase)",
+            "price": "29",
+            "priceCurrency": "USD",
+            "availability": "https://schema.org/PreOrder",
+            "description": "One-time purchase unlocking unlimited PDF pages and trade layers, multi-page Takeoff CSV export, Annotated Blueprint PDF export, reusable custom trade/unit-rate presets, and unlimited saved browser projects."
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
