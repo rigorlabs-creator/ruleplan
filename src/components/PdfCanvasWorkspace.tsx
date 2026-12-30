@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import type * as pdfjsLib from "pdfjs-dist";
 import {
   calibrateTwoPoints,
+  computeAreaLabelPosition,
   computeAreaWithCutouts,
   convertCalibrationUnit,
   formatArea,
@@ -200,21 +201,51 @@ export const PdfCanvasWorkspace: React.FC<PdfCanvasWorkspaceProps> = ({
                 <g key={shape.id} onClick={(e) => { if (tool === "select") { e.stopPropagation(); onSelectShape(shape.id); } }} style={{ cursor: tool === "select" ? "pointer" : "inherit" }}>
                   <polyline points={ptsStr} fill="none" stroke={layer.color} strokeWidth={isSelected ? 3 : 2} vectorEffect="non-scaling-stroke" />
                   {shape.points.map((pt, i) => <circle key={i} cx={pt.x} cy={pt.y} r={4 / zoom} fill={layer.color} stroke="#FFFFFF" strokeWidth={1.5 / zoom} />)}
-                  {displayCal && mid && <text x={mid.x + 6 / zoom} y={mid.y - 6 / zoom} fill={layer.color} fontSize={11 / zoom} fontWeight={700} fontFamily="var(--rp-font-mono)">{formatLength(len, unitSystem, imperialFormat)}</text>}
+                  {displayCal && mid && (
+                    <text
+                      x={mid.x + 6 / zoom}
+                      y={mid.y - 6 / zoom}
+                      fill={layer.color}
+                      fontSize={11 / zoom}
+                      fontWeight={700}
+                      fontFamily="var(--rp-font-mono)"
+                      paintOrder="stroke"
+                      stroke="#FFFFFF"
+                      strokeWidth={3.5 / zoom}
+                      strokeLinejoin="round"
+                    >
+                      {formatLength(len, unitSystem, imperialFormat)}
+                    </text>
+                  )}
                 </g>
               );
             }
             if (shape.kind === "area") {
               const outerStr = shape.outer.map((p) => `${p.x},${p.y}`).join(" ");
               const areaRes = displayCal ? computeAreaWithCutouts(shape.outer, shape.cutouts, displayCal.unitsPerPt) : null;
-              const cx = shape.outer.reduce((a, p) => a + p.x, 0) / shape.outer.length;
-              const cy = shape.outer.reduce((a, p) => a + p.y, 0) / shape.outer.length;
+              const labelPos = computeAreaLabelPosition(shape.outer, shape.cutouts);
               return (
                 <g key={shape.id} onClick={(e) => { if (tool === "select") { e.stopPropagation(); onSelectShape(shape.id); } }} style={{ cursor: tool === "select" ? "pointer" : "inherit" }}>
                   <polygon points={outerStr} fill={layer.color} fillOpacity={0.18} stroke={layer.color} strokeWidth={isSelected ? 3 : 2} vectorEffect="non-scaling-stroke" />
                   {shape.cutouts.map((cut, cIdx) => <polygon key={cIdx} points={cut.map((p) => `${p.x},${p.y}`).join(" ")} fill="url(#rp-cutout-hatch)" stroke="#BE123C" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />)}
                   {isSelected && shape.outer.map((pt, i) => <circle key={i} cx={pt.x} cy={pt.y} r={4 / zoom} fill={layer.color} stroke="#FFFFFF" strokeWidth={1.5 / zoom} />)}
-                  {areaRes && <text x={cx} y={cy} textAnchor="middle" fill={layer.color} fontSize={11 / zoom} fontWeight={700} fontFamily="var(--rp-font-mono)">{formatArea(areaRes.netAreaReal, unitSystem)}</text>}
+                  {areaRes && (
+                    <text
+                      x={labelPos.x}
+                      y={labelPos.y}
+                      textAnchor="middle"
+                      fill={layer.color}
+                      fontSize={11 / zoom}
+                      fontWeight={700}
+                      fontFamily="var(--rp-font-mono)"
+                      paintOrder="stroke"
+                      stroke="#FFFFFF"
+                      strokeWidth={3.5 / zoom}
+                      strokeLinejoin="round"
+                    >
+                      {formatArea(areaRes.netAreaReal, unitSystem)}
+                    </text>
+                  )}
                 </g>
               );
             }

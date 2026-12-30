@@ -306,12 +306,12 @@ const WorkbenchApp: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavi
   const activeCal = project?.pageCalibrations[currentPage];
 
   return (
-    <div className="rp-shell">
+    <div className={`rp-shell ${project ? "rp-shell--loaded" : ""}`}>
       <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleOpenLocalPdfFile(f); e.target.value = ""; }} />
       <input ref={jsonInputRef} type="file" accept="application/json,.json,.ruleplan.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImportJsonFile(f); e.target.value = ""; }} />
 
       <header className="rp-topbar">
-        <button type="button" className="rp-brand" onClick={() => { setOpenPopover(null); if (project && window.confirm("Return to start screen? Your active project is saved locally.")) { setProject(null); setLoadedPdf(null); } }}>
+        <button type="button" className="rp-brand" aria-label="RulePlan Home" onClick={() => { setOpenPopover(null); if (project && window.confirm("Return to start screen? Your active project is saved locally.")) { setProject(null); setLoadedPdf(null); } }}>
           <RulePlanLogo size={24} />
           <span className="rp-brand-name">RulePlan</span>
         </button>
@@ -319,9 +319,19 @@ const WorkbenchApp: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavi
         <div className="rp-doc-pill-wrap">
           <button type="button" className="rp-doc-pill" aria-expanded={openPopover === "scale"} aria-haspopup="dialog" onClick={() => setOpenPopover(openPopover === "scale" ? null : "scale")}>
             <span className="rp-doc-filename">{project ? project.pdfMeta.filename : "No sheet loaded"}</span>
-            {project && <span className="rp-mono" style={{ fontSize: "12px", color: "var(--rp-ink-muted)" }}>P{currentPage}/{project.pdfMeta.pageCount}</span>}
+            {project && <span className="rp-doc-page rp-mono" style={{ fontSize: "12px", color: "var(--rp-ink-muted)" }}>P{currentPage}/{project.pdfMeta.pageCount}</span>}
             <span className={`rp-scale-badge ${activeCal ? "rp-scale-badge--ok" : "rp-scale-badge--warn"}`}>
-              {activeCal ? `Scale: ${activeCal.label ?? "Custom"}` : "Uncalibrated · Set Scale"}
+              {activeCal ? (
+                <>
+                  <span className="rp-desktop-inline">Scale: </span>
+                  {activeCal.label ?? "Custom"}
+                </>
+              ) : (
+                <>
+                  <span className="rp-desktop-inline">Uncalibrated · </span>
+                  Set Scale
+                </>
+              )}
             </span>
             <ChevronDownIcon />
           </button>
@@ -382,7 +392,7 @@ const WorkbenchApp: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavi
         <div className="rp-topbar-right">
           {project && (
             <button type="button" className="rp-btn rp-btn--sm rp-mobile-only rp-mono" onClick={() => setMobileDrawerOpen(true)}>
-              Layers ({formatCurrency(rollup.grandTotalCost)})
+              Layers<span className="rp-layers-total"> ({formatCurrency(rollup.grandTotalCost)})</span>
             </button>
           )}
           <div ref={pillSlotRef} id="header-plan-slot" className="rp-checkout-slot" />
@@ -408,6 +418,9 @@ const WorkbenchApp: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavi
                 <button type="button" className="rp-export-item" disabled={!project || !loadedPdf} onClick={() => void handleExportPdf()}>
                   <span><span className="rp-export-item-title">Annotated Blueprint PDF</span><span className="rp-export-item-sub">Vector markups, callouts &amp; legend block</span></span>
                   <span className="rp-tag rp-tag--pro">{isPro ? "Unlocked" : "Pro"}</span>
+                </button>
+                <button type="button" className="rp-btn rp-btn--pro-soft" style={{ width: "100%", marginBottom: "8px" }} onClick={openProModal}>
+                  {isPro ? "Pro Active · Manage License" : "Pro Early Access"}
                 </button>
                 <div className="rp-disclaimer-box">{VERBATIM_DISCLAIMER}</div>
               </div>
@@ -470,7 +483,7 @@ const WorkbenchApp: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavi
             onCloseMobile={() => setMobileDrawerOpen(false)} onSelectLayer={setActiveLayerId}
             onToggleExpandLayer={(id) => setExpandedLayerId((prev) => (prev === id ? null : id))}
             onUpdateLayer={handleUpdateLayer} onDeleteLayer={handleDeleteLayer} onAddLayer={handleAddLayer}
-            onSavePreset={(l) => void handleSavePreset(l)}
+            onSavePreset={(l) => void handleSavePreset(l)} onOpenPro={openProModal} onNavigate={onNavigate}
           />
         )}
       </div>

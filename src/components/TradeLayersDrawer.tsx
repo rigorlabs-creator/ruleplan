@@ -2,7 +2,7 @@ import React from "react";
 import { FREE_MAX_LAYERS, FREE_MAX_PAGES, TRADE_COLOR_PALETTE, VERBATIM_DISCLAIMER } from "../lib/constants";
 import { formatCurrency } from "../lib/math/geometry";
 import type { MeasureType, ProjectRollup, TradeLayer, UnitSystem } from "../lib/types";
-import { EyeIcon, EyeOffIcon, TrashIcon } from "./Icons";
+import { ChevronDownIcon, EyeIcon, EyeOffIcon, TrashIcon } from "./Icons";
 
 interface TradeLayersDrawerProps {
   layers: TradeLayer[];
@@ -21,11 +21,13 @@ interface TradeLayersDrawerProps {
   onDeleteLayer: (layerId: string) => void;
   onAddLayer: () => void;
   onSavePreset: (layer: TradeLayer) => void;
+  onOpenPro: () => void;
+  onNavigate: (path: string) => void;
 }
 
 export const TradeLayersDrawer: React.FC<TradeLayersDrawerProps> = ({
   layers, activeLayerId, expandedLayerId, rollup, unitSystem, isPro, currentPage, pageCount,
-  isOpenMobile, onCloseMobile, onSelectLayer, onToggleExpandLayer, onUpdateLayer, onDeleteLayer, onAddLayer, onSavePreset,
+  isOpenMobile, onCloseMobile, onSelectLayer, onToggleExpandLayer, onUpdateLayer, onDeleteLayer, onAddLayer, onSavePreset, onOpenPro, onNavigate,
 }) => {
   const linearUnit = unitSystem === "imperial" ? "LF" : "m";
   const areaUnit = unitSystem === "imperial" ? "SF" : "m²";
@@ -81,32 +83,50 @@ export const TradeLayersDrawer: React.FC<TradeLayersDrawerProps> = ({
 
             return (
               <div key={layer.id} role="listitem" className={`rp-layer-card ${isActive ? "rp-layer-card--active" : ""}`}>
-                <div className="rp-layer-row" onClick={() => { onSelectLayer(layer.id); onToggleExpandLayer(layer.id); }}>
-                  <span className="rp-layer-dot" style={{ background: layer.color, opacity: layer.visible ? 1 : 0.35 }} aria-hidden="true" />
-                  <div className="rp-layer-meta">
-                    <div className="rp-layer-name">
-                      {layer.name}
-                      {!layer.visible && <span style={{ marginLeft: "6px", fontSize: "11px", color: "var(--rp-ink-muted)", fontWeight: 400 }}>(Hidden on canvas)</span>}
-                    </div>
-                    <div className="rp-layer-sub">
-                      {qtyDisplay}{layer.wastePct > 0 ? ` (incl. ${layer.wastePct}% waste)` : ""}
-                    </div>
-                    {r?.hasCutoutOverflow && <div style={{ fontSize: "11px", color: "var(--rp-warning)", fontWeight: 600 }}>Cutout exceeds outer polygon — clamped to 0</div>}
-                  </div>
-                  <span className="rp-layer-cost">{formatCurrency(r?.lineCost ?? 0)}</span>
+                <div className="rp-layer-row">
+                  <button
+                    type="button"
+                    className="rp-layer-select-btn"
+                    aria-pressed={isActive}
+                    onClick={() => { onSelectLayer(layer.id); onToggleExpandLayer(layer.id); }}
+                  >
+                    <span className="rp-layer-dot" style={{ background: layer.color, opacity: layer.visible ? 1 : 0.35 }} aria-hidden="true" />
+                    <span className="rp-layer-meta">
+                      <span className="rp-layer-name">
+                        {layer.name}
+                        {!layer.visible && <span style={{ marginLeft: "6px", fontSize: "11px", color: "var(--rp-ink-muted)", fontWeight: 400 }}>(Hidden on canvas)</span>}
+                      </span>
+                      <span className="rp-layer-sub">
+                        {qtyDisplay}{layer.wastePct > 0 ? ` (incl. ${layer.wastePct}% waste)` : ""}
+                      </span>
+                      {r?.hasCutoutOverflow && <span style={{ display: "block", fontSize: "11px", color: "var(--rp-warning)", fontWeight: 600 }}>Cutout exceeds outer polygon — clamped to 0</span>}
+                    </span>
+                    <span className="rp-layer-cost">{formatCurrency(r?.lineCost ?? 0)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="rp-icon-btn rp-layer-expand-btn"
+                    aria-expanded={isExpanded}
+                    aria-controls={`layer-editor-${layer.id}`}
+                    aria-label={isExpanded ? `Collapse ${layer.name} settings` : `Edit ${layer.name} settings`}
+                    title={isExpanded ? "Collapse settings" : "Edit waste, rate & color"}
+                    onClick={() => { onSelectLayer(layer.id); onToggleExpandLayer(layer.id); }}
+                  >
+                    <ChevronDownIcon />
+                  </button>
                   <button
                     type="button"
                     className="rp-icon-btn"
                     title={layer.visible ? "Hide layer on canvas" : "Show layer on canvas"}
                     aria-label={layer.visible ? `Hide ${layer.name}` : `Show ${layer.name}`}
-                    onClick={(e) => { e.stopPropagation(); onUpdateLayer(layer.id, { visible: !layer.visible }); }}
+                    onClick={() => onUpdateLayer(layer.id, { visible: !layer.visible })}
                   >
                     {layer.visible ? <EyeIcon /> : <EyeOffIcon />}
                   </button>
                 </div>
 
                 {isExpanded && (
-                  <div className="rp-layer-editor">
+                  <div id={`layer-editor-${layer.id}`} className="rp-layer-editor">
                     <div className="rp-field">
                       <label htmlFor={`layer-name-${layer.id}`}>Layer Name</label>
                       <input id={`layer-name-${layer.id}`} className="rp-input" type="text" value={layer.name} onChange={(e) => onUpdateLayer(layer.id, { name: e.target.value })} />
@@ -156,7 +176,15 @@ export const TradeLayersDrawer: React.FC<TradeLayersDrawerProps> = ({
           <button type="button" className="rp-btn" style={{ width: "100%" }} onClick={onAddLayer}>
             + Add Trade Layer {!isPro && layers.length >= FREE_MAX_LAYERS && <span className="rp-tag rp-tag--pro">Pro</span>}
           </button>
+          <button type="button" className="rp-btn rp-btn--pro-soft rp-mobile-only" style={{ width: "100%" }} onClick={() => { onCloseMobile(); onOpenPro(); }}>
+            {isPro ? "Pro Active · Manage License" : "Pro Early Access"}
+          </button>
           <div className="rp-disclaimer-box">{VERBATIM_DISCLAIMER}</div>
+          <nav className="rp-footer-links rp-mobile-only" aria-label="Legal links">
+            <a href="/terms" onClick={(e) => { e.preventDefault(); onCloseMobile(); onNavigate("/terms"); }}>Terms</a>
+            <a href="/privacy" onClick={(e) => { e.preventDefault(); onCloseMobile(); onNavigate("/privacy"); }}>Privacy</a>
+            <a href="/licenses" onClick={(e) => { e.preventDefault(); onCloseMobile(); onNavigate("/licenses"); }}>Licenses</a>
+          </nav>
         </div>
       </aside>
     </>

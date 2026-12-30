@@ -87,10 +87,10 @@ export async function generateSampleFloorplanPdf(): Promise<Uint8Array> {
   drawWindow(27.5, 24, 34.5, 24);
 
   const rooms = [
-    { name: "LIVING ROOM", dim: '16\'-0" x 12\'-0" (192 SF)', cx: 8, cy: 6 },
+    { name: "LIVING ROOM", dim: '16\'-0" x 12\'-0" (192 SF)', cx: 8, cy: 4.2 },
     { name: "KITCHEN", dim: '10\'-0" x 12\'-0" (120 SF)', cx: 21, cy: 2.2 },
     { name: "GARAGE", dim: '10\'-0" x 24\'-0" (240 SF)', cx: 31, cy: 12 },
-    { name: "HALLWAY", dim: '26\'-0" x 3\'-0" (78 SF)', cx: 13, cy: 13.5 },
+    { name: "HALLWAY", dim: '26\'-0" x 3\'-0" (78 SF)', cx: 6.5, cy: 13.5 },
     { name: "PRIMARY BEDROOM", dim: '16\'-0" x 9\'-0" (144 SF)', cx: 8, cy: 19.5 },
     { name: "BATH", dim: '10\'-0" x 9\'-0" (90 SF)', cx: 21, cy: 19.5 },
   ];
@@ -154,8 +154,8 @@ export function createSampleProject(): RulePlanProjectV1 {
       { id: "pin-2", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(12, 3), index: 2 },
       { id: "pin-3", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(4, 9), index: 3 },
       { id: "pin-4", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(12, 9), index: 4 },
-      { id: "pin-5", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(20, 3), index: 5 },
-      { id: "pin-6", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(22, 9.5), index: 6 },
+      { id: "pin-5", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(18, 2.5), index: 5 },
+      { id: "pin-6", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(24, 9.5), index: 6 },
       { id: "pin-7", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(5, 19.5), index: 7 },
       { id: "pin-8", kind: "count", layerId: "layer-lighting", pageNumber: 1, point: ftToTopLeftPt(11, 19.5), index: 8 },
     ],

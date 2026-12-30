@@ -4,9 +4,9 @@ import { VERBATIM_DISCLAIMER } from "./constants";
 import { CSV_HEADERS, escapeCsvField, generateTakeoffCsv, sanitizeCsvCell } from "./export/csvExport";
 import { generateAnnotatedBlueprintPdf } from "./export/pdfExport";
 import {
-  FT_TO_M, SCALE_PRESETS, SQFT_TO_SQM, calibrateTwoPoints, computeAreaWithCutouts,
+  FT_TO_M, SCALE_PRESETS, SQFT_TO_SQM, calibrateTwoPoints, computeAreaLabelPosition, computeAreaWithCutouts,
   computeLayerRollup, computeProjectRollup, convertCalibrationUnit, createPresetCalibration,
-  pdfPtToScreenPx, pdfTopLeftToPdfLibBottomLeft, polylineLengthReal, resequenceCountPins,
+  isPointInPolygon, pdfPtToScreenPx, pdfTopLeftToPdfLibBottomLeft, polylineLengthReal, resequenceCountPins,
   screenPxToPdfPt, shoelaceAreaPts, snapPointTo45Deg,
 } from "./math/geometry";
 import { SAMPLE_PAGE_HEIGHT, SAMPLE_PAGE_WIDTH, createSampleProject, generateSampleFloorplanPdf } from "./sample/generateSamplePdf";
@@ -103,6 +103,17 @@ describe("4. Shoelace Area Polygon & Cutout Deductions", () => {
     );
     expect(res.netAreaReal).toBe(0);
     expect(res.cutoutOverflowWarning).toBe(true);
+  });
+  it("positions area label outside central island cutout inside open interior band", () => {
+    const kitchen = [{ x: 0, y: 0 }, { x: 180, y: 0 }, { x: 180, y: 216 }, { x: 0, y: 216 }];
+    const island = [{ x: 36, y: 81 }, { x: 144, y: 81 }, { x: 144, y: 135 }, { x: 36, y: 135 }];
+    const pos = computeAreaLabelPosition(kitchen, [island]);
+    expect(isPointInPolygon(pos, kitchen)).toBe(true);
+    expect(isPointInPolygon(pos, island)).toBe(false);
+    expect(pos.x).toBeCloseTo(90, 6);
+    expect(pos.y).toBeCloseTo(175.5, 6);
+    const livingPos = computeAreaLabelPosition(kitchen, []);
+    expect(livingPos).toEqual({ x: 90, y: 108 });
   });
 });
 

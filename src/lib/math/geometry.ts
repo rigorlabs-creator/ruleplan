@@ -306,3 +306,48 @@ export function isPointInPolygon(pt: Point2D, poly: Point2D[]): boolean {
   }
   return inside;
 }
+
+export function computeAreaLabelPosition(outer: Point2D[], cutouts: Point2D[][]): Point2D {
+  if (outer.length === 0) return { x: 0, y: 0 };
+  const cx = outer.reduce((a, p) => a + p.x, 0) / outer.length;
+  const cy = outer.reduce((a, p) => a + p.y, 0) / outer.length;
+  const centroid: Point2D = { x: cx, y: cy };
+
+  if (cutouts.length === 0) return centroid;
+
+  const hitCutout = cutouts.find((cut) => isPointInPolygon(centroid, cut));
+  if (!hitCutout) return centroid;
+
+  const minOuterY = Math.min(...outer.map((p) => p.y));
+  const maxOuterY = Math.max(...outer.map((p) => p.y));
+  const minOuterX = Math.min(...outer.map((p) => p.x));
+  const maxOuterX = Math.max(...outer.map((p) => p.x));
+  const minCutoutY = Math.min(...hitCutout.map((p) => p.y));
+  const maxCutoutY = Math.max(...hitCutout.map((p) => p.y));
+  const minCutoutX = Math.min(...hitCutout.map((p) => p.x));
+  const maxCutoutX = Math.max(...hitCutout.map((p) => p.x));
+
+  const bottomBand = maxOuterY - maxCutoutY;
+  const topBand = minCutoutY - minOuterY;
+  const rightBand = maxOuterX - maxCutoutX;
+  const leftBand = minCutoutX - minOuterX;
+
+  const candidates: Array<{ pt: Point2D; clearance: number }> = [
+    { pt: { x: cx, y: maxCutoutY + bottomBand / 2 }, clearance: bottomBand },
+    { pt: { x: cx, y: minOuterY + topBand / 2 }, clearance: topBand },
+    { pt: { x: maxCutoutX + rightBand / 2, y: cy }, clearance: rightBand },
+    { pt: { x: minOuterX + leftBand / 2, y: cy }, clearance: leftBand },
+  ].sort((a, b) => b.clearance - a.clearance);
+
+  for (const cand of candidates) {
+    if (
+      cand.clearance > 0 &&
+      isPointInPolygon(cand.pt, outer) &&
+      !cutouts.some((cut) => isPointInPolygon(cand.pt, cut))
+    ) {
+      return cand.pt;
+    }
+  }
+
+  return centroid;
+}
